@@ -64,7 +64,7 @@ const ALL_STATE_SLUGS = new Set([
 
 // ── env ───────────────────────────────────────────────────────────────────────
 
-import { SUPABASE_URL, SERVICE_KEY, startRun, finishRun } from "./run-env.mjs";
+import { SUPABASE_URL, SERVICE_KEY, startRun, finishRun, requireListings } from "./run-env.mjs";
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 
@@ -366,7 +366,7 @@ async function main() {
 // Record the run so a scheduled failure is visible instead of silent.
 const runId = await startRun("npc");
 try {
-  const summary = await main();
+  const summary = requireListings(await main(), "npc");
   await finishRun(runId, { ok: true, ...summary });
 } catch (err) {
   console.error("Fatal:", err);

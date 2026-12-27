@@ -12,6 +12,14 @@
 # stopped being refreshed while the site went on quoting it. The `alert` job
 # below exists so that cannot recur: any failure opens or updates a GitHub
 # issue, which notifies the repository owner.
+#
+# Known, unresolved: GitHub-hosted runners cannot reach these sources. The
+# first run with the secrets in place (26 December 2026) got HTTP 403 on every
+# Jiji and NigeriaPropertyCentre page, while the same requests from a home
+# connection got 200 — the sites refuse datacenter addresses. So on a hosted
+# runner this job now fails, loudly, rather than going green with zero rows.
+# The fix is to run it on a self-hosted runner (change `runs-on`), not to route
+# around the block.
 name: Scrape listings
 
 on:
@@ -62,6 +70,10 @@ jobs:
       - name: Scrape NigeriaPropertyCentre
         if: always()
         run: node scripts/scrapers/npc.mjs $DRY
+
+      - name: Scrape PropertyPro
+        if: always()
+        run: node scripts/scrapers/propertypro.mjs $DRY
 
   alert:
     # A silent failure is the actual bug this guards against, so the alert runs

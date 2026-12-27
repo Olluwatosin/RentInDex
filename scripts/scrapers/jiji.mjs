@@ -55,7 +55,7 @@ const REGIONS = {
 };
 
 // ── env ───────────────────────────────────────────────────────────────────────
-import { SUPABASE_URL, SERVICE_KEY, startRun, finishRun } from "./run-env.mjs";
+import { SUPABASE_URL, SERVICE_KEY, startRun, finishRun, requireListings } from "./run-env.mjs";
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -230,7 +230,7 @@ async function main() {
 // Record the run so a scheduled failure is visible instead of silent.
 const runId = await startRun("jiji");
 try {
-  const summary = await main();
+  const summary = requireListings(await main(), "jiji");
   await finishRun(runId, { ok: true, ...summary });
 } catch (err) {
   console.error("Fatal:", err);
