@@ -8,18 +8,36 @@ to read, not thirty minutes. Newest first.
 
 ## Blocked on you
 
-- **The Supabase repository secrets.** `SUPABASE_URL` and
-  `SUPABASE_SERVICE_ROLE_KEY` are still not set on the GitHub repo, so the
-  weekly scrape has now failed on every scheduled run since 7 September 2026
-  (7 of 7). Until they are set, the index cannot refresh. Either run
-  `gh secret set SUPABASE_URL` / `gh secret set SUPABASE_SERVICE_ROLE_KEY`
-  yourself, or say the word and I will — it means sending a production key to
-  GitHub Actions, which is your call rather than mine.
+- **Where the weekly scrape runs.** The secrets are set (26 December), but
+  GitHub's runners are refused by the sources (see Latest). The scrape needs a
+  self-hosted runner on a machine with an ordinary connection — your Mac works,
+  but only while it is awake.
 - **Any spend**, **Meta business verification** for WhatsApp, and **anything
   that reaches a real person** (waitlist email, public posts, DNS). Unchanged
   from the proposal.
 
-## Latest — 3 November
+## Latest — 27 December
+
+**The secrets were the first blocker, not the only one.** With
+`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` finally set, the first scrape run
+on GitHub got HTTP 403 on every Jiji and NigeriaPropertyCentre page. The same
+requests from a home connection get 200: the sites refuse datacenter
+addresses. So the hosted scrape could never have worked. Not routing around it
+with proxies — the block is deliberate. The answer is a self-hosted runner.
+
+**And that run went green.** Zero rows, exit 0, no alert — the exact silent
+failure the alert was built for. Every scraper now passes its summary through
+`requireListings()`, so a run that parses nothing records `ok: false` and fails
+the job. Pinned by `tests/scrape-run.test.ts`.
+
+**The index is fresh again, from a Mac.** All three sources ran locally on
+27 December, PropertyPro for the first time: **9,903 rows, up from 4,046** —
+Jiji 3,887, NigeriaPropertyCentre 5,368, PropertyPro 648. `/api/health` is green.
+PropertyPro is now a step in the weekly workflow.
+
+Renter rows are unchanged at 217. The listings half is no longer the gap.
+
+## Earlier — 3 November
 
 The increase checker now answers from the index as well as the statute (PR #5,
 merged). s.37(2)(a) tells the court to weigh "the general level of rents in the
@@ -225,8 +243,8 @@ to the most valuable thing on the list.
 
 ## Next, in order
 
-1. Build the PropertyPro scraper — the third source, still missing. (Jiji needed
-   no fix; see Corrected above.)
+1. ~~Build the PropertyPro scraper~~ — done 27 December. Next: a self-hosted
+   runner, so the weekly scrape can reach the sources at all.
 2. Deepen the NPC crawl on thin neighbourhoods — 181 of 963 area-and-type cells
    are at n ≥ 5, and a committed coverage report so that is a number we watch.
 3. Wire market movement into the increase checker, so s.37(2)(a) is answered

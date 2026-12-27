@@ -80,3 +80,20 @@ export async function finishRun(id, { ok, parsed, sent, error }) {
     /* best-effort */
   }
 }
+
+// A run that parses nothing is a failure, even though no request threw. On
+// 26 December the first scheduled run with working secrets got HTTP 403 on
+// every page — both sites refuse GitHub's datacenter addresses — and still
+// exited 0, so the job went green and the alert built to catch a dead pipeline
+// stayed quiet. Every scraper passes its summary through this before recording
+// success. It applies to --dry-run too: zero parsed means the source is
+// unreachable, whether or not we meant to write.
+export function requireListings(summary, source) {
+  if (!summary || !(summary.parsed > 0)) {
+    throw new Error(
+      `${source}: parsed 0 listings — the source refused or returned nothing. ` +
+        "Treating as a failed run so the alert fires.",
+    );
+  }
+  return summary;
+}
