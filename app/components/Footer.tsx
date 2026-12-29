@@ -10,7 +10,6 @@ const links = {
     { label: "Fairness Score", href: "#solution", comingSoon: false },
     { label: "Move-in Cost Calculator", href: "/calculator", comingSoon: false },
     { label: "Know Your Rights", href: "/rights", comingSoon: false },
-    { label: "Rent Insights", href: "#insights", comingSoon: false },
   ],
   Company: [
     { label: "How It Works", href: "/#how-it-works", comingSoon: false },
